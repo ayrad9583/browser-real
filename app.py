@@ -40,6 +40,19 @@ with gr.Blocks(title="NEXUS SEARCH", theme=gr.themes.Soft()) as demo:
     table = gr.Dataframe(headers=["Titre", "Adresse", "Score"], interactive=False, label="Résultats")
     search_btn.click(search, [query, limit], [answer, table])
     query.submit(search, [query, limit], [answer, table])
+    gr.Markdown("""---
+## Accès rapide aux services
+Ouvre les services officiels dans un nouvel onglet. Ces raccourcis ne nécessitent aucune clé API et ne contournent pas les règles du réseau.
+
+| Service | Accès |
+|---|---|
+| Claude | [Ouvrir Claude](https://claude.ai/) |
+| Grok | [Ouvrir Grok](https://grok.com/) |
+| ChatGPT | [Ouvrir ChatGPT](https://chatgpt.com/) |
+| Discord | [Ouvrir Discord](https://discord.com/app/) |
+
+**À propos du réseau :** NEXUS ne nécessite pas de VPN pour fonctionner sur un réseau qui autorise son adresse Render. Il ne désactive pas et ne contourne pas CIRA ou les filtres réseau. Si un service est bloqué par l'administrateur du réseau, il restera inaccessible depuis ce réseau.
+""")
     gr.Markdown("---\n## Ajouter des sites à l'index NEXUS\nPour démarrer, donne des pages publiques. Le robot respecte `robots.txt`, limite son exploration au domaine de départ et ralentit ses requêtes.")
     seeds = gr.Textbox(lines=4, label="Adresses de départ (une par ligne)", placeholder="https://example.org\nhttps://www.python.org")
     max_pages = gr.Slider(1, 30, value=10, step=1, label="Nombre maximal de pages")
