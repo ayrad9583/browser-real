@@ -41,18 +41,30 @@ with gr.Blocks(title="NEXUS SEARCH", theme=gr.themes.Soft()) as demo:
     search_btn.click(search, [query, limit], [answer, table])
     query.submit(search, [query, limit], [answer, table])
     gr.Markdown("""---
-## Accès rapide aux services
-Ouvre les services officiels dans un nouvel onglet. Ces raccourcis ne nécessitent aucune clé API et ne contournent pas les règles du réseau.
-
-| Service | Accès |
-|---|---|
-| Claude | [Ouvrir Claude](https://claude.ai/) |
-| Grok | [Ouvrir Grok](https://grok.com/) |
-| ChatGPT | [Ouvrir ChatGPT](https://chatgpt.com/) |
-| Discord | [Ouvrir Discord](https://discord.com/app/) |
-
-**À propos du réseau :** NEXUS ne nécessite pas de VPN pour fonctionner sur un réseau qui autorise son adresse Render. Il ne désactive pas et ne contourne pas CIRA ou les filtres réseau. Si un service est bloqué par l'administrateur du réseau, il restera inaccessible depuis ce réseau.
+## Navigateur intégré NEXUS
+Choisis un service ci-dessous. Les pages sont affichées dans un cadre isolé avec les permissions du navigateur désactivées par défaut.
+**Important :** certains services interdisent l’affichage dans un cadre intégré. Dans ce cas, utilise le lien officiel « Ouvrir séparément ». NEXUS ne contourne ni CIRA ni les règles du réseau.
 """)
+    services = [
+        ("Claude", "https://claude.ai/"),
+        ("Grok", "https://grok.com/"),
+        ("ChatGPT", "https://chatgpt.com/"),
+        ("Discord", "https://discord.com/app/"),
+    ]
+    with gr.Tabs():
+        for service_name, service_url in services:
+            with gr.Tab(service_name):
+                gr.HTML(
+                    f'<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">'
+                    f'<a href="{service_url}" target="_blank" rel="noopener noreferrer">Ouvrir {service_name} séparément ↗</a>'
+                    f'<span style="opacity:.7">Si le cadre reste vide, le service refuse probablement l’intégration.</span>'
+                    f'</div>'
+                    f'<iframe src="{service_url}" title="{service_name}" '
+                    f'sandbox="allow-scripts allow-forms allow-same-origin" '
+                    f'referrerpolicy="no-referrer" allow="" '
+                    f'style="width:100%;height:720px;border:1px solid #888;border-radius:10px;background:white">'
+                    f'</iframe>'
+                )
     gr.Markdown("---\n## Ajouter des sites à l'index NEXUS\nPour démarrer, donne des pages publiques. Le robot respecte `robots.txt`, limite son exploration au domaine de départ et ralentit ses requêtes.")
     seeds = gr.Textbox(lines=4, label="Adresses de départ (une par ligne)", placeholder="https://example.org\nhttps://www.python.org")
     max_pages = gr.Slider(1, 30, value=10, step=1, label="Nombre maximal de pages")
