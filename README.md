@@ -1,7 +1,6 @@
-# NEXUS SEARCH — V1
+# NEXUS SEARCH — V1.1
 
-Moteur de recherche expérimental avec son propre crawler et son propre index SQLite FTS5.
-Aucun résultat n'est demandé à Google, Bing, Brave ou à un autre moteur.
+Moteur de recherche expérimental avec son propre crawler et son propre index SQLite FTS5. Les requêtes ne sont pas transmises à Google, Bing, Brave ou à un autre moteur.
 
 ## Lancer localement
 
@@ -12,30 +11,26 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Puis ouvrir l'adresse locale affichée dans le terminal.
+## Déployer sur Render sans Blueprint
 
-## Déploiement Render
+1. Dans Render, choisir **New + → Web Service** (pas Blueprint).
+2. Connecter ce dépôt GitHub.
+3. Runtime : **Python 3**.
+4. Build Command : `pip install -r requirements.txt`.
+5. Start Command : `python app.py`.
+6. Ajouter la variable d'environnement `NEXUS_DATA_DIR` = `/var/data`.
+7. Dans **Disks**, ajouter un disque persistant monté sur `/var/data` (1 GB).
+8. Déployer. Render fournit une URL HTTPS.
 
-1. Créer un dépôt GitHub et y téléverser tous les fichiers de ce dossier.
-2. Dans Render, choisir **New + → Blueprint** et sélectionner le dépôt.
-3. Render lit `render.yaml`, installe les dépendances et démarre l'application.
-4. Le disque persistant `/var/data` conserve l'index SQLite entre les redémarrages.
+La disponibilité et le prix des disques persistants dépendent de l'offre Render. Sans disque persistant, la base de recherche peut être perdue lors d'un redéploiement.
 
 ## Utilisation
 
-- Dans « Ajouter des sites », saisir des URL publiques, une par ligne.
-- Le robot commence à ces adresses et suit les liens HTML du même domaine.
-- Il respecte `robots.txt`, limite chaque exploration à 30 pages et attend entre les requêtes.
-- Chercher ensuite dans les pages effectivement indexées.
+Dans l'application, saisir des adresses de sites publics (une par ligne), puis lancer l'exploration. Le robot suit les liens HTML du domaine de départ, respecte `robots.txt`, limite chaque exploration à 30 pages et attend entre les requêtes. Les recherches portent uniquement sur les pages déjà indexées.
 
-## Limites de cette V1
+## Limites
 
-- Ce n'est pas encore un index de tout Internet : il ne connaît que les pages explorées.
-- Le robot n'indexe que le HTML public, pas les contenus derrière une connexion.
+- L'index n'est pas l'ensemble d'Internet : il contient seulement les pages visitées par NEXUS.
+- Seules les pages HTML publiques sont prises en charge.
 - Pas encore de recherche d'images, vidéos ou actualités.
-- Un disque Render persistant est nécessaire pour garder l'index.
-- Pour la confidentialité complète, il faut aussi configurer les journaux de l'hébergeur et le domaine/HTTPS. NEXUS ne stocke pas les requêtes dans sa base, mais l'hébergeur peut conserver des journaux techniques.
-
-## Règles de sécurité du crawler
-
-NEXUS n'explore que les domaines fournis comme points de départ, suit `robots.txt`, limite la taille des pages, applique un délai entre les requêtes et n'exécute pas le JavaScript des sites.
+- NEXUS ne stocke pas les requêtes dans sa base. L'hébergeur peut toutefois conserver des journaux techniques.
