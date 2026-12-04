@@ -65,6 +65,16 @@ Choisis un service ci-dessous. Les pages sont affichées dans un cadre isolé av
                     f'style="width:100%;height:720px;border:1px solid #888;border-radius:10px;background:white">'
                     f'</iframe>'
                 )
+    gr.Markdown("""---
+## NEXUS VPN privé — préparation
+Le serveur VPN sera hébergé sur ton ordinateur Windows 11. Cette application NEXUS, hébergée sur Render, ne peut pas démarrer WireGuard sur ton ordinateur à distance : WireGuard devra être installé et activé localement sur Windows.
+
+**État :** en préparation — aucun tunnel VPN n’est encore configuré.
+
+**À faire sur Windows :** installer WireGuard depuis [le site officiel](https://www.wireguard.com/install/), puis créer une configuration serveur et une configuration cliente. Ne publie jamais les clés privées, fichiers de configuration complets ou codes QR.
+
+**Limites :** le PC Windows devra rester allumé et connecté. L’accès depuis l’extérieur dépendra du réseau, du routeur et des autorisations applicables. Ce VPN ne contourne pas les filtres ou restrictions CIRA.
+""")
     gr.Markdown("---\n## Ajouter des sites à l'index NEXUS\nPour démarrer, donne des pages publiques. Le robot respecte `robots.txt`, limite son exploration au domaine de départ et ralentit ses requêtes.")
     seeds = gr.Textbox(lines=4, label="Adresses de départ (une par ligne)", placeholder="https://example.org\nhttps://www.python.org")
     max_pages = gr.Slider(1, 30, value=10, step=1, label="Nombre maximal de pages")
