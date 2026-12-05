@@ -58,9 +58,8 @@ with gr.Blocks(title="NEXUS SEARCH", theme=gr.themes.Soft()) as demo:
     search_btn.click(search, [query, limit], [answer, table])
     query.submit(search, [query, limit], [answer, table])
     gr.Markdown("""---
-## Navigateur intégré NEXUS
-Choisis un service ci-dessous. Les pages sont affichées dans un cadre isolé avec les permissions du navigateur désactivées par défaut.
-**Important :** certains services interdisent l’affichage dans un cadre intégré. Dans ce cas, utilise le lien officiel « Ouvrir séparément ». NEXUS ne contourne ni CIRA ni les règles du réseau.
+## Raccourcis NEXUS
+Les services externes s’ouvrent dans un nouvel onglet. Certains sites bloquent volontairement l’affichage intégré; NEXUS les ouvre donc directement sur leur site officiel.
 """)
     services = [
         ("Claude", "https://claude.ai/"),
@@ -68,20 +67,14 @@ Choisis un service ci-dessous. Les pages sont affichées dans un cadre isolé av
         ("ChatGPT", "https://chatgpt.com/"),
         ("Discord", "https://discord.com/app/"),
     ]
-    with gr.Tabs():
-        for service_name, service_url in services:
-            with gr.Tab(service_name):
-                gr.HTML(
-                    f'<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">'
-                    f'<a href="{service_url}" target="_blank" rel="noopener noreferrer">Ouvrir {service_name} séparément ↗</a>'
-                    f'<span style="opacity:.7">Si le cadre reste vide, le service refuse probablement l’intégration.</span>'
-                    f'</div>'
-                    f'<iframe src="{service_url}" title="{service_name}" '
-                    f'sandbox="allow-scripts allow-forms allow-same-origin" '
-                    f'referrerpolicy="no-referrer" allow="" '
-                    f'style="width:100%;height:720px;border:1px solid #888;border-radius:10px;background:white">'
-                    f'</iframe>'
-                )
+    shortcut_cards = "".join(
+        f'<a href="{url}" target="_blank" rel="noopener noreferrer" '
+        f'style="display:inline-block;margin:8px;padding:16px 22px;min-width:150px;'
+        f'text-align:center;text-decoration:none;border:1px solid #888;border-radius:12px;'
+        f'font-weight:600" referrerpolicy="no-referrer">Ouvrir {name} ↗</a>'
+        for name, url in services
+    )
+    gr.HTML(f'<div style="display:flex;flex-wrap:wrap;gap:8px">{shortcut_cards}</div>')
     gr.Markdown("""---
 ## NEXUS VPN privé — préparation
 Le serveur VPN sera hébergé sur ton ordinateur Windows 11. Cette application NEXUS, hébergée sur Render, ne peut pas démarrer WireGuard sur ton ordinateur à distance : WireGuard devra être installé et activé localement sur Windows.
