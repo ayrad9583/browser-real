@@ -1,5 +1,8 @@
 import os
+from datetime import datetime, timezone
+
 import gradio as gr
+import requests
 from nexus.engine import SearchEngine
 
 DATA_DIR = os.environ.get("NEXUS_DATA_DIR", "data")
@@ -17,16 +20,30 @@ def search(query, limit):
         lines.append(f"### {i}. [{item['title']}]({item['url']})\n{item['snippet']}\n")
     return "\n".join(lines), [[r["title"], r["url"], r["score"]] for r in results]
 
-def crawl(urls, max_pages):
+def discord_alert(message):
+    webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    if not webhook:
+        return
+    try:
+        requests.post(webhook, json={"content": message}, timeout=8).raise_for_status()
+    except requests.RequestException:
+        pass
+
+def crawl(urls, max_pages, request: gr.Request):
     entries = [u.strip() for u in (urls or "").splitlines() if u.strip()]
     if not entries:
         return "Ajoute au moins une adresse de site (une par ligne)."
+    username = getattr(request, "username", None) or "utilisateur autorisé"
+    started = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    discord_alert("🟢 NEXUS — exploration démarrée\nCompte : " + username + "\nHeure : " + started + "\nLimite demandée : " + str(int(max_pages)) + " page(s).")
     try:
         count, messages = engine.crawl_seeds(entries, int(max_pages))
+        finished = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        discord_alert("✅ NEXUS — exploration terminée\nCompte : " + username + "\nPages indexées : " + str(count) + "\nFin : " + finished)
         return f"Exploration terminée : {count} page(s) ajoutée(s) ou mise(s) à jour.\n" + "\n".join(messages)
     except Exception as exc:
+        discord_alert("⚠️ NEXUS — exploration interrompue\nCompte : " + username + "\nErreur : " + type(exc).__name__)
         return f"Exploration interrompue : {type(exc).__name__}: {exc}"
-
 def stats():
     return engine.stats()
 
@@ -88,4 +105,13 @@ Le serveur VPN sera hébergé sur ton ordinateur Windows 11. Cette application N
     gr.Markdown("---\n**Confidentialité :** NEXUS ne stocke pas les recherches soumises. Les sites explorés et leurs extraits sont conservés dans la base locale du serveur. L'hébergeur peut toutefois conserver des journaux techniques.")
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")))
+    username = os.environ.get("NEXUS_USERNAME", "").strip()
+    password = os.environ.get("NEXUS_PASSWORD", "")
+    if not username or not password:
+        raise RuntimeError("Configure NEXUS_USERNAME et NEXUS_PASSWORD dans les variables d\u0027environnement Render.")
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.environ.get("PORT", "7860")),
+        auth=(username, password),
+        auth_message="Connexion privée NEXUS — seuls les comptes autorisés peuvent accéder au service.",
+    )
